@@ -39,6 +39,7 @@
      - `tesseract-core-simd.wasm.js`
      - `tesseract-core-lstm.wasm.js`
      - `tesseract-core-simd-lstm.wasm.js`
+     - In Node.js, use a local directory or the path to a specific core module, for example `require.resolve('tesseract.js-core/tesseract-core-simd-lstm')`. Relative paths are resolved from the current working directory.
      - Some code snippets found online set `corePath` to a specific `.js` file. This is **strongly discouraged.**  To provide the best performance and lowest network usage, Tesseract.js needs to be able to pick between builds.
   - `langPath` path for downloading traineddata, do not include `/` at the end of the path
   - `workerPath` path for downloading worker script
