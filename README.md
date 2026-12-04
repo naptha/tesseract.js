@@ -90,6 +90,7 @@ The following are examples and projects built by the community using Tesseract.j
 - Projects
    - Scribe OCR: web application for scanning documents (images and PDFs)
       - Site at [scribeocr.com](https://scribeocr.com/), repo at [github.com/scribeocr/scribeocr](https://github.com/scribeocr/scribeocr)
+   - [Gee Image OCR](https://gee.app/tools/image-ocr/): extract text from images entirely in the browser, with zero image uploads.
    - Chrome Extension (with Manifest V3): https://github.com/Tshetrim/Image-To-Text-OCR-extension-for-ChatGPT
 - Examples
    - Converting PDF to text: https://github.com/racosa/pdf2text-ocr
