@@ -37,6 +37,27 @@ The only way to recognize PDF files using Tesseract.js is to use a third-party l
 ## What configuration settings should I use? 
 Default settings should provide optimal results for most users.  If you do want to experiment with configuration settings, Tesseract does include many settings to change—the vast majority are documented in the [main Tesseract project](https://github.com/tesseract-ocr/tesseract) and not here.  As noted above (“what is the scope of this project”), the core recognition engine is inherited from the main Tesseract project—all of the configuration settings in Tesseract work identically in Tesseract.js.  Therefore, for specific questions about configuring recognition settings (e.g. “how can I make noise removal more/less aggressive” or “what settings work best for license plates”) you are more likely to find an answer in the Tesseract documentation/discussion versus only looking in this repo.  
 
+## Why does recognizing a photo return many words that are not in the image?
+By default, Tesseract.js uses page segmentation mode (PSM) `6` (`PSM.SINGLE_BLOCK`), which assumes that the whole image is a single uniform block of text (the Tesseract CLI defaults to `3`, see [below](#why-am-i-getting-different-results-vs-tesseract-cli)).  This suits images that are mostly text, such as screenshots.  In a photo where text covers only part of the frame (a sign, a label, a page on a desk), the rest of the frame is read as text too: the output contains many words that are not in the image, and recognition takes longer.  This also happens on photos with no text at all.
+
+For such images, set the page segmentation mode explicitly:
+1. `PSM.AUTO` (`3`) finds text blocks itself and returns few words that are not in the image, but may skip text that it does not detect as a block, such as a tilted page or a sign at an angle.
+2. `PSM.SPARSE_TEXT` (`11`) finds as much text as possible in no particular order.  It suits signs and labels, but returns more words that are not in the image than `3`.
+
+```js
+const { createWorker, PSM } = require('tesseract.js');
+
+(async () => {
+  const worker = await createWorker('eng');
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+  const { data: { text } } = await worker.recognize('photo.jpg');
+  console.log(text);
+  await worker.terminate();
+})();
+```
+
+See [Page segmentation method](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html#page-segmentation-method) in the Tesseract documentation for the full list of modes.
+
 ## Is handwritten text supported? 
 No.  The Tesseract OCR model is built around assumptions that only hold for printed text.  No combination of options will significantly improve performance with handwritten text.  Unless your handwriting is so good that it closely resembles printed text, the results will be poor.
 
