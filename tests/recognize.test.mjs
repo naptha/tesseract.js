@@ -55,6 +55,7 @@ describe('recognize()', () => {
       { name: 'simple-90.jpg', desc: 'simple', ans: SIMPLE_TEXT },
       { name: 'simple-180.jpg', desc: 'simple', ans: SIMPLE_TEXT },
       { name: 'simple-270.jpg', desc: 'simple', ans: SIMPLE_TEXT },
+      { name: 'simple-90-little-endian.jpg', desc: 'simple with little-endian Exif', ans: SIMPLE_TEXT },
     ].forEach(({ name, desc, ans }) => (
       it(`recongize ${desc} image`, async () => {
         await worker.reinitialize('eng');
