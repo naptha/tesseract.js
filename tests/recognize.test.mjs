@@ -77,6 +77,17 @@ describe('recognize()', () => {
   });
 
   describe('should recognize different langs', () => {
+    it('keeps the caller\'s language list unchanged when reinitializing', async () => {
+      const langs = ['eng'];
+      const instance = await Tesseract.createWorker(langs, 1, OPTIONS);
+      try {
+        await instance.reinitialize('chi_tra');
+        expect(langs).to.eql(['eng']);
+      } finally {
+        await instance.terminate();
+      }
+    }).timeout(TIMEOUT);
+
     [
       { name: 'chinese.png', lang: 'chi_tra', ans: CHINESE_TEXT },
     ].forEach(({ name, lang, ans }) => (

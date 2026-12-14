@@ -30,7 +30,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
 
   // Current langs, oem, and config file.
   // Used if the user ever re-initializes the worker using `worker.reinitialize`.
-  const currentLangs = typeof langs === 'string' ? langs.split('+') : langs;
+  const currentLangs = typeof langs === 'string' ? langs.split('+') : langs.slice();
   let currentOem = oem;
   let currentConfig = config;
   const lstmOnlyCore = [OEM.DEFAULT, OEM.LSTM_ONLY].includes(oem) && !options.legacyCore;
