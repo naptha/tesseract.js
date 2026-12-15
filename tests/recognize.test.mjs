@@ -88,6 +88,25 @@ describe('recognize()', () => {
       }
     }).timeout(TIMEOUT);
 
+    if (!IS_BROWSER) {
+      it('retries a failed language load on the next reinitialization', async () => {
+        const instance = await Tesseract.createWorker('eng', 1, {
+          ...OPTIONS,
+          langPath: OPTIONS.cachePath,
+          cacheMethod: 'readOnly',
+          gzip: false,
+          errorHandler: () => {},
+        });
+        try {
+          const load = () => instance.reinitialize('eng+missing').catch((err) => String(err));
+          expect(await load()).to.contain('missing.traineddata');
+          expect(await load()).to.contain('missing.traineddata');
+        } finally {
+          await instance.terminate();
+        }
+      }).timeout(TIMEOUT);
+    }
+
     [
       { name: 'chinese.png', lang: 'chi_tra', ans: CHINESE_TEXT },
     ].forEach(({ name, lang, ans }) => (
