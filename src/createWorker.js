@@ -30,7 +30,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
 
   // Current langs, oem, and config file.
   // Used if the user ever re-initializes the worker using `worker.reinitialize`.
-  const currentLangs = typeof langs === 'string' ? langs.split('+') : langs;
+  const currentLangs = typeof langs === 'string' ? langs.split('+') : langs.slice();
   let currentOem = oem;
   let currentConfig = config;
   const lstmOnlyCore = [OEM.DEFAULT, OEM.LSTM_ONLY].includes(oem) && !options.legacyCore;
@@ -147,11 +147,11 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
     // and this can be avoided entirely if the user loads the correct data ahead of time.
     const langsArr = typeof langs === 'string' ? langs.split('+') : langs;
     const _langs = langsArr.filter((x) => !currentLangs.includes(x));
-    currentLangs.push(..._langs);
-
     if (_langs.length > 0) {
-      return loadLanguageInternal(_langs, jobId)
-        .then(() => initializeInternal(langs, _oem, _config, jobId));
+      return loadLanguageInternal(_langs, jobId).then(() => {
+        currentLangs.push(..._langs);
+        return initializeInternal(langs, _oem, _config, jobId);
+      });
     }
 
     return initializeInternal(langs, _oem, _config, jobId);
