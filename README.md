@@ -90,11 +90,13 @@ The following are examples and projects built by the community using Tesseract.j
 - Projects
    - Scribe OCR: web application for scanning documents (images and PDFs)
       - Site at [scribeocr.com](https://scribeocr.com/), repo at [github.com/scribeocr/scribeocr](https://github.com/scribeocr/scribeocr)
-   - Chrome Extension (with Manifest V3): https://github.com/Tshetrim/Image-To-Text-OCR-extension-for-ChatGPT
+   - Summarize Text From Image: web tool that OCRs images and extracts a short summary in the browser
+    - Site at [tools.thecitedbrand.com/summarize-text-from-image](https://tools.thecitedbrand.com/summarize-text-from-image/), repo at [github.com/mateenmateen0086-wq/summarize-text-from-image](https://github.com/mateenmateen0086-wq/summarize-text-from-image)
+  - Chrome Extension (with Manifest V3): https://github.com/Tshetrim/Image-To-Text-OCR-extension-for-ChatGPT
 - Examples
    - Converting PDF to text: https://github.com/racosa/pdf2text-ocr
    - Use `blocks` output to generate granular data [word/symbol level]: https://github.com/Kishlay-notabot/tesseract-bbox-examples
-   - Electron: https://github.com/Balearica/tesseract.js-electron
+     - Electron: https://github.com/Balearica/tesseract.js-electron
    - Typescript: https://github.com/Balearica/tesseract.js-typescript
  
 If you have a project or example repo that uses Tesseract.js, feel free to add it to this list using a pull request. Examples submitted should be well documented such that new users can run them; projects should be functional and actively maintained.
