@@ -277,6 +277,20 @@ describe('recognize()', () => {
     ));
   });
 
+  describe('should support config object', () => {
+    it('values may contain commas and colons', async () => {
+      // A separate worker is used as `reinitialize` would keep this config for later tests.
+      const configWorker = await Tesseract.createWorker('eng', 1, OPTIONS, { tessedit_char_whitelist: '0123456789:,.' });
+      try {
+        const { data: { text } } = await configWorker.recognize(`${IMAGE_PATH}/bill.png`);
+        expect(text).to.contain('100,000.00');
+        expect(text).to.contain('99,878.08');
+      } finally {
+        await configWorker.terminate();
+      }
+    }).timeout(TIMEOUT);
+  });
+
   describe('should support blocks (json) output', () => {
     it('recongize large image', async () => {
       await worker.reinitialize('eng');

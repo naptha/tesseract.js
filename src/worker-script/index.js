@@ -250,7 +250,10 @@ const initialize = async ({
     // config argument may either be config file text, or object with key/value pairs
     // In the latter case we convert to config file text here
     if (config && typeof config === 'object' && Object.keys(config).length > 0) {
-      configStr = JSON.stringify(config).replace(/,/g, '\n').replace(/:/g, ' ').replace(/["'{}]/g, '');
+      configStr = Object.entries(config)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => `${key} ${value}`)
+        .join('\n');
     } else if (config && typeof config === 'string') {
       configStr = config;
     }
