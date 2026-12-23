@@ -42,7 +42,8 @@ const load = async ({ workerId, jobId, payload: { options: { lstmOnly, corePath,
 
     res.progress({ workerId, status: statusText, progress: 0 });
 
-    Core({
+    // This must be awaited so the job is rejected if the core fails to start
+    TessModule = await Core({
       TesseractProgress(percent) {
         latestJob.progress({
           workerId,
@@ -51,14 +52,10 @@ const load = async ({ workerId, jobId, payload: { options: { lstmOnly, corePath,
           progress: Math.max(0, (percent - 30) / 70),
         });
       },
-    }).then((tessModule) => {
-      TessModule = tessModule;
-      res.progress({ workerId, status: statusText, progress: 1 });
-      res.resolve({ loaded: true });
     });
-  } else {
-    res.resolve({ loaded: true });
+    res.progress({ workerId, status: statusText, progress: 1 });
   }
+  res.resolve({ loaded: true });
 };
 
 const FS = async ({ workerId, payload: { method, args } }, res) => {
