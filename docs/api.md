@@ -43,7 +43,7 @@
   - `langPath` path for downloading traineddata, do not include `/` at the end of the path
   - `workerPath` path for downloading worker script
   - `dataPath` path for saving traineddata in WebAssembly file system, not common to modify
-  - `cachePath` path for the cached traineddata, more useful for Node, for browser it only changes the key in IndexDB
+  - `cachePath` path for the cached traineddata, more useful for Node, for browser it only changes the key in IndexDB. When omitted, cached entries are scoped to the resolved `langPath`; when set, models are cached directly at `${cachePath}/${lang}.traineddata`
   - `cacheMethod` a string to indicate the method of cache management, should be one of the following options
     - write: read cache and write back (default method)
     - readOnly: read cache and not to write back

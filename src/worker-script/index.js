@@ -66,6 +66,23 @@ const FS = async ({ workerId, payload: { method, args } }, res) => {
   res.resolve(TessModule.FS[method](...args));
 };
 
+// If `langPath` is not explicitly set by the user, the jsdelivr CDN is used.
+// Data supporting the Legacy model is only included if `lstmOnly` is not true.
+// This saves a significant amount of data for the majority of users that use LSTM only.
+const getLangPath = (lang, langPath, lstmOnly) => (
+  langPath || (lstmOnly
+    ? `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${lang}/4.0.0_best_int`
+    : `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${lang}/4.0.0`)
+);
+
+const getCachePath = (lang, { cachePath, langPath, lstmOnly }) => {
+  const langPathDownload = getLangPath(lang, langPath, lstmOnly);
+  if (adapter.getCachePath) {
+    return adapter.getCachePath(lang, cachePath, langPathDownload);
+  }
+  return `${cachePath || '.'}/${lang}.traineddata`;
+};
+
 const loadLanguage = async ({
   workerId,
   payload: {
@@ -99,6 +116,8 @@ res) => {
 
   const loadAndGunzipFile = async (_lang) => {
     const lang = typeof _lang === 'string' ? _lang : _lang.code;
+    const langPathDownload = getLangPath(lang, langPath, lstmOnly);
+    const cacheFilePath = getCachePath(lang, { cachePath, langPath, lstmOnly });
     const readCache = ['refresh', 'none'].includes(cacheMethod)
       ? () => Promise.resolve()
       : adapter.readCache;
@@ -108,7 +127,7 @@ res) => {
     // Check for existing .traineddata file in cache
     // This automatically fails if cacheMethod is set to 'refresh' or 'none'
     try {
-      const _data = await readCache(`${cachePath || '.'}/${lang}.traineddata`);
+      const _data = await readCache(cacheFilePath);
       if (typeof _data !== 'undefined') {
         log(`[${workerId}]: Load ${lang}.traineddata from cache`);
         data = _data;
@@ -119,20 +138,15 @@ res) => {
     // Attempt to fetch new .traineddata file
     } catch (e) {
       newData = true;
-      log(`[${workerId}]: Load ${lang}.traineddata from ${langPath}`);
+      log(`[${workerId}]: Load ${lang}.traineddata from ${langPathDownload}`);
       if (typeof _lang === 'string') {
         let path = null;
-
-        // If `langPath` if not explicitly set by the user, the jsdelivr CDN is used.
-        // Data supporting the Legacy model is only included if `lstmOnly` is not true.
-        // This saves a significant amount of data for the majority of users that use LSTM only.
-        const langPathDownload = langPath || (lstmOnly ? `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${lang}/4.0.0_best_int` : `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${lang}/4.0.0`);
 
         // For Node.js, langPath may be a URL or local file path
         // The is-url package is used to tell the difference
         // For the browser version, langPath is assumed to be a URL
         if (env !== 'node' || isURL(langPathDownload) || langPathDownload.startsWith('moz-extension://') || langPathDownload.startsWith('chrome-extension://') || langPathDownload.startsWith('file://')) { /** When langPathDownload is an URL */
-          path = langPathDownload.replace(/\/$/, '');
+          path = langPathDownload.replace(/\/+$/, '');
         }
 
         // langPathDownload is a URL, fetch from server
@@ -177,7 +191,7 @@ res) => {
 
     if (newData && ['write', 'refresh', undefined].includes(cacheMethod)) {
       try {
-        await adapter.writeCache(`${cachePath || '.'}/${lang}.traineddata`, data);
+        await adapter.writeCache(cacheFilePath, data);
       } catch (err) {
         log(`[${workerId}]: Failed to write ${lang}.traineddata to cache due to error:`);
         log(err.toString());
@@ -270,7 +284,9 @@ const initialize = async ({
       // [so we do not have permission to make any changes].
       if (['write', 'refresh', undefined].includes(loadLanguageOptionsWorker.cacheMethod)) {
         const langsArr = langs.split('+');
-        const delCachePromise = langsArr.map((lang) => adapter.deleteCache(`${loadLanguageOptionsWorker.cachePath || '.'}/${lang}.traineddata`));
+        const delCachePromise = langsArr.map((lang) => adapter.deleteCache(
+          getCachePath(lang, loadLanguageOptionsWorker),
+        ));
         await Promise.all(delCachePromise);
 
         // Check for the case when (1) data was loaded from the cache and
@@ -292,7 +308,9 @@ const initialize = async ({
           status = api.Init(null, langs, oem, configFile);
           if (status === -1) {
             log('Language data refresh failed.');
-            const delCachePromise2 = langsArr.map((lang) => adapter.deleteCache(`${loadLanguageOptionsWorker.cachePath || '.'}/${lang}.traineddata`));
+            const delCachePromise2 = langsArr.map((lang) => adapter.deleteCache(
+              getCachePath(lang, loadLanguageOptionsWorker),
+            ));
             await Promise.all(delCachePromise2);
           } else {
             log('Language data refresh successful.');
