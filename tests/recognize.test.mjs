@@ -24,6 +24,14 @@ describe('recognize()', () => {
     ));
   });
 
+  describe('should read 16-bit RGB565 bmp', () => {
+    it('support RGB565 bmp', async () => {
+      await worker.reinitialize('eng');
+      const { data: { text } } = await worker.recognize(`${IMAGE_PATH}/simple-rgb565.bmp`);
+      expect(text).to.be(SIMPLE_TEXT);
+    }).timeout(TIMEOUT);
+  });
+
   describe('should recognize base64 image', () => {
     [
       { format: 'png', image: SIMPLE_PNG_BASE64, ans: SIMPLE_TEXT },
