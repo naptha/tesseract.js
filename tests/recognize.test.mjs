@@ -213,6 +213,19 @@ describe('recognize()', () => {
     ));
   });
 
+  (IS_BROWSER ? it : it.skip)('rejects a zero-width canvas (browser only)', async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 0;
+    let error;
+    try {
+      await worker.recognize(canvas);
+    } catch (err) {
+      error = err;
+    }
+    expect(error).to.be.an(Error);
+    expect(error.message).to.contain('canvas');
+  });
+
   (IS_BROWSER ? describe : describe.skip)('should read video from canvas DOM element (browser only)', () => {
     // img tag is unable to render pbm, so let's skip it.
     const formats = FORMATS.filter((f) => f !== 'pbm');
