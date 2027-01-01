@@ -96,6 +96,7 @@ The following are examples and projects built by the community using Tesseract.j
    - Use `blocks` output to generate granular data [word/symbol level]: https://github.com/Kishlay-notabot/tesseract-bbox-examples
    - Electron: https://github.com/Balearica/tesseract.js-electron
    - Typescript: https://github.com/Balearica/tesseract.js-typescript
+   - [Check two screenshot totals with one worker](https://github.com/octer-ai/skydive_worker/tree/gh-pages/proof) in the browser and Node.js ([live example](https://octer-ai.github.io/skydive_worker/proof/))
  
 If you have a project or example repo that uses Tesseract.js, feel free to add it to this list using a pull request. Examples submitted should be well documented such that new users can run them; projects should be functional and actively maintained.
 
