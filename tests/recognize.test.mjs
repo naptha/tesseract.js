@@ -289,6 +289,19 @@ describe('recognize()', () => {
         await configWorker.terminate();
       }
     }).timeout(TIMEOUT);
+
+    it('escapes LF and CRLF in object entries to stay single-line', async () => {
+      const configWorker = await Tesseract.createWorker('eng', 1, OPTIONS, {
+        tessedit_char_whitelist: 'abc\ndef',
+        tessedit_char_blacklist: 'ghi\r\njkl',
+      });
+      try {
+        const { data } = await configWorker.FS('readFile', ['/config', { encoding: 'utf8' }]);
+        expect(data.toString()).to.be('tessedit_char_whitelist abc\\ndef\ntessedit_char_blacklist ghi\\r\\njkl');
+      } finally {
+        await configWorker.terminate();
+      }
+    }).timeout(TIMEOUT);
   });
 
   describe('should support blocks (json) output', () => {

@@ -252,7 +252,7 @@ const initialize = async ({
     if (config && typeof config === 'object' && Object.keys(config).length > 0) {
       configStr = Object.entries(config)
         .filter(([, value]) => value !== undefined)
-        .map(([key, value]) => `${key} ${value}`)
+        .map(([key, value]) => `${key} ${value}`.replace(/\r/g, '\\r').replace(/\n/g, '\\n'))
         .join('\n');
     } else if (config && typeof config === 'string') {
       configStr = config;
