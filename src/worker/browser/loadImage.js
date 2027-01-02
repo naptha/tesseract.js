@@ -51,12 +51,9 @@ const loadImage = async (image) => {
       data = await loadImage(image.poster);
     }
     if (image.tagName === 'CANVAS') {
-      await new Promise((resolve) => {
-        image.toBlob(async (blob) => {
-          data = await readFromBlobOrFile(blob);
-          resolve();
-        });
-      });
+      const blob = await new Promise((resolve) => image.toBlob(resolve));
+      if (!blob) throw Error('Could not convert canvas to a Blob');
+      data = await readFromBlobOrFile(blob);
     }
   } else if (typeof OffscreenCanvas !== 'undefined' && image instanceof OffscreenCanvas) {
     const blob = await image.convertToBlob();
