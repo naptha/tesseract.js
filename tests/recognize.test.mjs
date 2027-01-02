@@ -226,6 +226,37 @@ describe('recognize()', () => {
     expect(error.message).to.contain('canvas');
   });
 
+  (IS_BROWSER ? it : it.skip)('rejects a canvas when reading its encoded blob fails (browser only)', async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 2;
+    canvas.height = 2;
+    const readAsArrayBuffer = FileReader.prototype.readAsArrayBuffer;
+    let readBlob;
+    let error;
+    let timer;
+    FileReader.prototype.readAsArrayBuffer = function failRead(blob) {
+      readBlob = blob;
+      setTimeout(() => this.onerror({ target: { error: { code: 7 } } }), 0);
+    };
+    try {
+      await Promise.race([
+        worker.recognize(canvas),
+        new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(Error('Canvas read did not settle')), 5000);
+        }),
+      ]);
+    } catch (err) {
+      error = err;
+    } finally {
+      clearTimeout(timer);
+      FileReader.prototype.readAsArrayBuffer = readAsArrayBuffer;
+    }
+    expect(readBlob).to.be.a(Blob);
+    expect(readBlob.size).to.be.greaterThan(0);
+    expect(error).to.be.an(Error);
+    expect(error.message).to.be('File could not be read! Code=7');
+  }).timeout(TIMEOUT);
+
   (IS_BROWSER ? describe : describe.skip)('should read video from canvas DOM element (browser only)', () => {
     // img tag is unable to render pbm, so let's skip it.
     const formats = FORMATS.filter((f) => f !== 'pbm');
